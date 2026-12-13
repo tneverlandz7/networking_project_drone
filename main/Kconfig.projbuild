@@ -1,0 +1,63 @@
+menu "COMP0221 swarm"
+
+config SWARM_SELF_TEST
+    bool "Single-board self-test (local packets; SX1276 receive only)"
+    default y
+
+config SWARM_TEAM_ID
+    int "Team ID"
+    range 0 255
+    # Change this under "COMP0221 swarm" in menuconfig when pairing with teammates.
+    default 7
+
+config SWARM_KEY_HEX
+    string "Team authentication key (32 hex characters)"
+    default ""
+    depends on !SWARM_SELF_TEST
+
+config SWARM_WIFI_SSID
+    string "Wi-Fi SSID"
+    default ""
+    depends on !SWARM_SELF_TEST
+
+config SWARM_WIFI_PASSWORD
+    string "Wi-Fi passphrase"
+    default ""
+    depends on !SWARM_SELF_TEST
+
+config SWARM_MQTT_URI
+    string "MQTT broker URI (set to the current course broker)"
+    default ""
+    depends on !SWARM_SELF_TEST
+
+config SWARM_FREQ_KHZ
+    int "LoRa channel in kHz (868100, 868300 or 868500)"
+    range 868100 868500
+    default 868500
+
+config SWARM_BW_KHZ
+    int "LoRa bandwidth in kHz"
+    range 125 500
+    default 125
+
+config SWARM_SF
+    int "LoRa spreading factor"
+    range 7 12
+    default 9
+
+config SWARM_CR
+    int "LoRa coding rate denominator"
+    range 5 8
+    default 7
+
+config SWARM_TX_DBM
+    int "LoRa TX power in dBm"
+    range 2 17
+    default 2
+
+config SWARM_TX_PERIOD_MS
+    int "Minimum LoRa period in ms (also limited by packet airtime)"
+    range 1000 300000
+    default 10000
+
+endmenu

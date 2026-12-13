@@ -1,0 +1,32 @@
+dependencies:
+  espressif/mqtt:
+    component_hash: fb18bc3b65aa8c94693a9811ffc322cca8a65d92d5ec84983d3e385080e3969c
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=5.3'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 1.1.0
+  idf:
+    source:
+      type: idf
+    version: 6.1.0
+  jgromes/radiolib:
+    component_hash: f374082c6e1e5407e35b4462f4fe6fbba25b88424afdd01aa2548c93ca168f79
+    dependencies:
+    - name: idf
+      require: private
+      version: '>=4.1'
+    source:
+      registry_url: https://components.espressif.com/
+      type: service
+    version: 7.3.0
+direct_dependencies:
+- espressif/mqtt
+- idf
+- jgromes/radiolib
+manifest_hash: 139330a2b4bd301d24e694d1952ce70425ff40c618576a60123f8464e3d80b13
+target: esp32
+version: 3.0.0

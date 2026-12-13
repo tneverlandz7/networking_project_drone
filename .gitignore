@@ -5,3 +5,5 @@
 secrets.h
 *.log
 !/evidence/COM6-50Hz-bringup.log
+!/evidence/COM6-swarm-self-test.log
+__pycache__/
