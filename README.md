@@ -42,6 +42,7 @@ python tools/check_self_test.py evidence/COM6-swarm-self-test.log --capture COM6
 
 ## 验证和写作资料
 
+- [Team 7 整理包 ZIP](output/archives/COMP0221-CW1-Team7.zip) · [内容和验证范围](PACKAGE_CONTENTS.md)
 - [Team 7 单板联调结果和原始串口日志](evidence/SWARM_SELF_TEST.md)
 - [最初的板卡启动和定时验证](evidence/BRINGUP.md)
 - [Lab 10 演示流程与现场排查](DEMO.md) · [英文助教问答](DEMO_QA.md)
