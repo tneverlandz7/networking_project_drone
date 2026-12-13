@@ -44,6 +44,6 @@ python tools/check_self_test.py evidence/COM6-swarm-self-test.log --capture COM6
 
 - [Team 7 单板联调结果和原始串口日志](evidence/SWARM_SELF_TEST.md)
 - [最初的板卡启动和定时验证](evidence/BRINGUP.md)
-- [Lab 10 演示流程、故障排查和问答练习](DEMO.md)
-- [技术报告结构与测量表](REPORT_TEMPLATE.md)
-- [Blog 提纲](BLOG_OUTLINE.md)
+- [Lab 10 演示流程与现场排查](DEMO.md) · [英文助教问答](DEMO_QA.md)
+- [英文技术报告 PDF](output/pdf/COMP0221-CW1-Team7-Technical-Report.pdf) · [可编辑报告](REPORT.md)
+- [英文 Blog 文章](BLOG_POST.md)
