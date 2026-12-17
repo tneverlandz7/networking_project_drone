@@ -290,9 +290,11 @@ void radio_task(void *)
     }
     bool radio_ok = status == RADIOLIB_ERR_NONE;
     if (radio_ok) {
-        ESP_LOGI(tag, "RADIO_READY sx1276 freq_khz=%d bw_khz=%d sf=%d cr=4/%d airtime_us=%lu",
+        ESP_LOGI(tag, "RADIO_READY sx1276 freq_khz=%d bw_khz=%d sf=%d cr=4/%d airtime_us=%lu"
+                      " sync=0x%02x preamble=8 crc=1 power_dbm=%d",
                  CONFIG_SWARM_FREQ_KHZ, CONFIG_SWARM_BW_KHZ, CONFIG_SWARM_SF, CONFIG_SWARM_CR,
-                 static_cast<unsigned long>(radio.getTimeOnAir(Packet{}.size())));
+                 static_cast<unsigned long>(radio.getTimeOnAir(Packet{}.size())),
+                 RADIOLIB_SX127X_SYNC_WORD, CONFIG_SWARM_TX_DBM);
     } else {
         ESP_LOGE(tag, "RADIO_INIT_FAILED status=%d", status);
     }
@@ -448,10 +450,13 @@ extern "C" void app_main()
         ESP_LOGE(tag, "NVS init failed: %s", esp_err_to_name(nvs_status));
         return;
     }
-    if (!start_network(CONFIG_SWARM_WIFI_SSID, CONFIG_SWARM_WIFI_PASSWORD, CONFIG_SWARM_MQTT_URI)) {
+    if (!start_network(CONFIG_SWARM_WIFI_SSID, CONFIG_SWARM_WIFI_PASSWORD,
+                       CONFIG_SWARM_MQTT_URI, CONFIG_SWARM_NTP_SERVER)) {
         return;
     }
-    ESP_LOGI(tag, "BOOT mode=live team=%u", team);
+    char local_id[18];
+    id_text(self, local_id);
+    ESP_LOGI(tag, "BOOT mode=live team=%u node=%s", team, local_id);
 #endif
 
     state_queue = xQueueCreate(1, sizeof(State));

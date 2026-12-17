@@ -6,8 +6,8 @@ The receiver logged its first publication at 0.973 seconds after boot and its fo
 
 The physics task also reported 1,150 intervals while the test was running. The mean was close to 20 milliseconds and the shortest and longest intervals were 19.005 and 20.995 milliseconds. The logs contain summaries in sets of 50, so they show the spread within the observed run. Finding the cause of an unusually short or long interval would require a finer trace.
 
-The useful result is a baseline with two distinct measurements. The receiver saw the expected message rate, and the board continued to update motion near its scheduled rate at the same time. The next comparison is to repeat those measurements using the course broker and physically separate radios. Logging arrival times at an independent receiver, alongside the board's own records, would show how much delivery time and loss change when the network is part of the test.
+The team then shared a three-board radio diagnostic. Each board reported three successful sends and three receives from each peer. That puts a useful hardware check alongside the receiver-rate baseline. The next comparison uses the normal firmware and an independent subscription on the course network. At rehearsal, B stays online while A powers off and C later reboots. Pairing B's radio log with the MQTT capture will show when a node reappears in the neighbour table and when its telemetry reaches the visualiser. The group outcome is still pending. A single time-marked excerpt from each side will be more informative for this comparison than another average alone.
 
-[Single-board evidence](evidence/SWARM_SELF_TEST.md) · [Raw COM6 serial trace](evidence/COM6-swarm-self-test.log)
+[Single-board evidence](evidence/SWARM_SELF_TEST.md) · [Raw COM6 serial trace](evidence/COM6-swarm-self-test.log) · [Three-board evidence plan](REHEARSAL.md)
 
 *Review draft prepared with Codex from the repository's measured trace. The published course reflection should be checked, adapted and acknowledged by the student.*

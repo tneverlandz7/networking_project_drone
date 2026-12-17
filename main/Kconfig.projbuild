@@ -27,7 +27,12 @@ config SWARM_WIFI_PASSWORD
 
 config SWARM_MQTT_URI
     string "MQTT broker URI (set to the current course broker)"
-    default ""
+    default "mqtt://192.168.1.2:1883"
+    depends on !SWARM_SELF_TEST
+
+config SWARM_NTP_SERVER
+    string "NTP server on the course network"
+    default "192.168.1.2"
     depends on !SWARM_SELF_TEST
 
 config SWARM_FREQ_KHZ
@@ -38,22 +43,26 @@ config SWARM_FREQ_KHZ
 config SWARM_BW_KHZ
     int "LoRa bandwidth in kHz"
     range 125 500
-    default 125
+    default 125 if SWARM_SELF_TEST
+    default 250
 
 config SWARM_SF
     int "LoRa spreading factor"
     range 7 12
-    default 9
+    default 9 if SWARM_SELF_TEST
+    default 7
 
 config SWARM_CR
     int "LoRa coding rate denominator"
     range 5 8
-    default 7
+    default 7 if SWARM_SELF_TEST
+    default 5
 
 config SWARM_TX_DBM
     int "LoRa TX power in dBm"
     range 2 17
-    default 2
+    default 2 if SWARM_SELF_TEST
+    default 5
 
 config SWARM_TX_PERIOD_MS
     int "Minimum LoRa period in ms (also limited by packet airtime)"

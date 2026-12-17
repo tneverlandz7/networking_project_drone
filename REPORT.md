@@ -1,11 +1,11 @@
-# ESP32 drone swarm integration and single-board evaluation
+# ESP32 swarm integration and rehearsal
 
 **COMP0221 Coursework 1 · Team 7 · Technical working report**
-LILYGO ESP32-PICO-D4 on COM6 · Evidence captured 13 December 2026
+LILYGO ESP32-PICO-D4 · COM6 evidence 13 December 2026 · Team diagnostics 17 December 2026
 
 ## Abstract
 
-The firmware separates 3D motion, swarm control, LoRa I/O and MQTT telemetry into four FreeRTOS tasks. A single-board run checked 50 Hz timing, authenticated state exchange through injected neighbour packets, leader expiry and return, and 2 Hz MQTT delivery to an on-board TCP receiver. Across 1,150 physics intervals, the mean rounded-window period was 19.9999 ms, with observed bounds of 19.005 and 20.995 ms. All six retained MQTT JSON samples passed an independent CMAC check. The SX1276 entered receive mode, and the live firmware compiled. Physical peer exchange, course Wi-Fi and NTP, and the course MQTT broker remain unmeasured.
+The firmware separates 3D motion, swarm control, LoRa I/O and MQTT into four FreeRTOS tasks. Across 1,150 COM6 physics intervals, the mean period was 19.9999 ms, with observed bounds of 19.005 and 20.995 ms. The single-board receiver measured 2 Hz MQTT, and all six retained payloads passed an independent CMAC check. A separate group diagnostic recorded three successful transmissions per board and three verified receives per directed peer link. The rehearsal now needs to measure the three normal CW1 applications on the course network.
 
 ## 1. Task and motion design
 
@@ -55,11 +55,11 @@ The test ran on one LILYGO after flashing the self-test build. Physical radio tr
 
 <!-- pagebreak -->
 
-## 4. Airtime, interpretation and outstanding evaluation
+## 4. Three-board diagnostic and rehearsal configuration
 
-The live scheduler uses the larger of the configured transmit interval and 100 times the driver's packet airtime. At the recorded settings, 399 ms × 100 gives a 39.9 s nominal minimum interval. The firmware schedules after completing the transmit attempt and adds random spacing. The nominal ceiling before these extra delays is 60 / 39.9 ≈ 1.50 frames per minute or 0.60 seconds of airtime per minute. The timeout is 3.5 times the minimum interval, or 139.65 s at these settings. The fixture used a 1.5 s expiry. Live recovery requires measurements with physical radios and the live expiry. With the recorded radio parameters, waiting for expiry can consume much of the Lab 10 switching slot. The group should rehearse with the class-agreed configuration and use the printed `RADIO_SCHEDULE` in its timing records.
+The A, B and C kits contain byte-identical diagnostic source. Their normal-application excerpts showed different failure points. A was logging local fixture traffic, B showed no verified RX and MQTT offline, and C logged a CMAC rejection. In the group's later RAM-only hardware run, each board sent 3/3 and received 3/3 from each peer [4]. The three logs thus contain nine diagnostic sends and 18 directed receive opportunities. The diagnostic used a separate frame format and sync word. Six retained COM6 MQTT payloads also passed the kit's offline visualiser schema and topic checks. Course broker delivery and visualiser behaviour still need a live run.
 
-The live firmware built successfully at 1,039,088 bytes, leaving 9,488 bytes in the 1 MiB application partition. The host tests passed position and boundary integration, yaw wrap, wire format, sequence wrap and neighbour expiry [2]. This shows the software paths can run with the fixture and the live variant can link. It leaves the following course measurements open.
+The rehearsal preset compiled with the agreed SF7, BW 250 kHz, CR 4/5, 5 dBm and sync word 0x12 settings at 868.3 MHz. The course NTP server and MQTT broker are configured together. The scheduler uses the larger of 10 s and 100 times estimated airtime, then adds random spacing after a transmit attempt. The diagnostic reported 47 ms at its PHY settings. A 10 s minimum in the live application would give a 35 s expiry. Record the actual `RADIO_READY` and `RADIO_SCHEDULE` from the rehearsal. The 399 ms and 1.5 s values recorded earlier describe the COM6 self-test's PHY and simulated neighbour expiry respectively.
 
 | Pending measurement | Evidence to collect with the group |
 | --- | --- |
@@ -69,9 +69,7 @@ The live firmware built successfully at 1,039,088 bytes, leaving 9,488 bytes in 
 | Timing under live load and energy | Repeat timing measurements during normal physical operation. Record release timestamps and execution time separately if making latency claims. Measure input voltage and current over representative runs and integrate power over time. |
 | Approved security evaluation | Document the group's separately conducted experiment and the defender observations, including start, stop, recovery and the effect on delivery, timing or formation. This run checked valid-message authentication. Adversarial results remain pending. |
 
-## 5. Conclusion
-
-The single-board evidence supports the fixed-step model, local authenticated processing, expiry-driven election and 2 Hz MQTT delivery on the tested board. The remaining work is validation with multiple independent radios, real clocks, the course broker and representative power and security measurements. Those runs are required before making claims about group integration or real-world recovery.
+During rehearsal A powers down while B and C remain online. B and C both record when they choose B. A is then powered up while C reboots. B's continuous trace and the independent MQTT capture provide aligned evidence of both neighbours returning and the group selecting A again. The capture checklist is in `REHEARSAL.md`.
 
 ## References and provenance
 
@@ -80,5 +78,7 @@ The single-board evidence supports the fixed-step model, local authenticated pro
 [2] Team 7 repository, tested firmware source `bc18c16`, with the host test and serial verifier in `tools/`.
 
 [3] COMP0221 Coursework 1 brief, version 1.0, pp. 2–7. COMP0221 Week 10 Lab, version 1.0, pp. 1–4.
+
+[4] Group diagnostic handoff, 17 December 2026. A/B/C RAM link samples and bench instructions, supplied for group review.
 
 This is a review draft. Codex assisted with firmware implementation, test execution, log analysis and drafting. The coursework brief requires the student to verify the evidence, carry out the outstanding experiments and acknowledge the actual use of AI in their own submission.

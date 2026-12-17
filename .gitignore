@@ -1,6 +1,8 @@
 /build/
 /sdkconfig
 /sdkconfig.old
+/sdkconfig.rehearsal.local
+/sdkconfig.rehearsal.local.old
 /managed_components/
 secrets.h
 *.log

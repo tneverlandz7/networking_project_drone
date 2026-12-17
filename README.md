@@ -33,16 +33,24 @@ idf.py -p COM6 flash monitor
 python tools/check_self_test.py evidence/COM6-swarm-self-test.log --capture COM6
 ```
 
-## 和队友联调
+## 三人排练
 
-1. 在 `idf.py menuconfig` 的 **COMP0221 swarm** 里关闭 **Single-board self-test**，填同一组的 **Team ID**、班级约定的 LoRa 参数和相同的 16 字节认证密钥（32 位十六进制字符）。每块板的 `node_id` 在正式模式下自动使用各自的 Wi-Fi STA MAC。
-2. 组号 **7** 是当前默认的演示配置，配套 **868.5 MHz**。正式演示当天以助教分配的 0–19 为准。彩排按 Lab 10 选择本组独有的 20 或以上的组号，使用 868.1 或 868.3 MHz。
-3. 在本机 `menuconfig` 填课程 Wi‑Fi 和 broker URI（格式 `mqtt://主机:端口`）。配置保存在 Git 忽略的 `sdkconfig` 中。等串口出现 `NTP_SYNC` 和 `MQTT_CONNECTED`，再核对 `LORA_TX`、`RX_VERIFIED source=lora` 及 visualiser。
-4. 按 [DEMO.md](DEMO.md) 做掉线和重启彩排，组员各自保存串口日志。
+排练预置使用小组交接的 team 42、868.3 MHz、SF7、250 kHz、CR 4/5、5 dBm 及课程 NTP 和 broker。先确认组号没有撞组。三人核对相同的无线参数和密钥来源，各板的 `node_id` 在 live 下由本板 MAC 决定。包 A、B、C 的串口工具按板号使用，三人各自运行正常 CW1 固件。 [排练分工与采集清单](REHEARSAL.md)
+
+- 在 ESP-IDF 终端运行下面第一行，在 **COMP0221 swarm** 填本机课程 Wi-Fi 和小组的练习密钥。凭据保存到 Git 忽略的 `sdkconfig.rehearsal.local`。
+- 用第二行编译。核对自己的实际串口后，才用第三行刷入并打开 monitor。
+
+```powershell
+idf.py -B build/r -D SDKCONFIG=sdkconfig.rehearsal.local -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.rehearsal' menuconfig
+idf.py -B build/r build
+idf.py -B build/r -p COM6 flash monitor
+```
+
+正常起机后查看 `BOOT mode=live`、`RADIO_READY`、`RADIO_SCHEDULE`、`NTP_SYNC` 和 `MQTT_CONNECTED`，再核对 `LORA_TX`、`RX_VERIFIED source=lora` 和课程 visualiser。正式演示前在同一配置页改为助教分配的 0–19 组号、868.5 MHz 和讲义的默认值。完整现场顺序见 [DEMO.md](DEMO.md)。
 
 ## 验证和写作资料
 
-- [Team 7 整理包 ZIP](output/archives/COMP0221-CW1-Team7.zip) · [内容和验证范围](PACKAGE_CONTENTS.md)
+- [Team 7 整理包 ZIP](https://github.com/tneverlandz7/networking_project_drone/blob/main/output/archives/COMP0221-CW1-Team7.zip) · [内容和验证范围](PACKAGE_CONTENTS.md)
 - [Team 7 单板联调结果和原始串口日志](evidence/SWARM_SELF_TEST.md)
 - [最初的板卡启动和定时验证](evidence/BRINGUP.md)
 - [Lab 10 演示流程与现场排查](DEMO.md) · [英文助教问答](DEMO_QA.md)

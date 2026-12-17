@@ -68,15 +68,16 @@ void on_mqtt(void *, esp_event_base_t, int32_t event, void *)
 
 } // namespace
 
-bool start_network(const char *ssid, const char *passphrase, const char *broker_uri)
+bool start_network(const char *ssid, const char *passphrase, const char *broker_uri,
+                   const char *ntp_server)
 {
     wifi_config_t wifi{};
     const size_t ssid_size = std::strlen(ssid);
     const size_t password_size = std::strlen(passphrase);
     if (ssid_size == 0 || ssid_size > sizeof(wifi.sta.ssid) ||
-        password_size > sizeof(wifi.sta.password) ||
+        password_size > sizeof(wifi.sta.password) || ntp_server[0] == '\0' ||
         (std::strncmp(broker_uri, "mqtt://", 7) != 0 && std::strncmp(broker_uri, "mqtts://", 8) != 0)) {
-        ESP_LOGE(tag, "Configure Wi-Fi and MQTT URI in menuconfig");
+        ESP_LOGE(tag, "Configure Wi-Fi, NTP server and MQTT URI in menuconfig");
         return false;
     }
     std::memcpy(wifi.sta.ssid, ssid, ssid_size);
@@ -87,7 +88,7 @@ bool start_network(const char *ssid, const char *passphrase, const char *broker_
         ESP_LOGE(tag, "Wi-Fi interface unavailable");
         return false;
     }
-    esp_sntp_config_t sntp = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
+    esp_sntp_config_t sntp = ESP_NETIF_SNTP_DEFAULT_CONFIG(ntp_server);
     sntp.start = false;
     sntp.sync_cb = time_ready;
     ESP_ERROR_CHECK(esp_netif_sntp_init(&sntp));
