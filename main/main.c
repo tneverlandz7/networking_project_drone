@@ -2,7 +2,7 @@
  * COMP0221 CW1 — original student implementation reorganized by responsibility.
  * Change only TEAM_ID here for the demonstrator's assigned team.
  */
-#define TEAM_ID       187     // 同组填同一个数。课堂用老师分配的 0～19，练习用 20～255。
+#define TEAM_ID       5     // 同组填同一个数。课堂用老师分配的 0～19，练习用 20～255。
 
 #include <stdio.h>
 #include "runtime.h"

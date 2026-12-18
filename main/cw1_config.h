@@ -11,7 +11,7 @@ int64_t now_ms(void);
 #define EXPIRE_MS   17000     // 17 秒没收到有效包，邻居离线
 #define WINDOW_MS    2000     // 接收时间和包内时间最多相差 2 秒
 #define REPORT_HZ       2     // 可视化器每秒收到的目标更新数，取 2～5
-#define HOST "10.98.230.232"    // 课堂 NTP 和 MQTT 服务器
+#define HOST "192.168.1.2"    // 课堂 NTP 和 MQTT 服务器
 #define TOPIC "COMP0221/swarm/0/state"
 #define MAX_PEERS 16
 #define ID_TEXT "%02x%02x%02x%02x%02x%02x"
