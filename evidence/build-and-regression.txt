@@ -1,0 +1,4 @@
+PASS wire: 47 bytes, big endian, signed body velocity, low 32-bit CMAC
+PASS neighbors: accepted state, replay leaves table unchanged, expiry and stale rejoin
+ESP-IDF v6.1 offline: Project build complete; cw1_study.bin 0x43b70 bytes; 74% app partition free.
+ESP-IDF v6.1 compile-only online: Project build complete; cw1_study.bin 0xd8460 bytes; 16% app partition free.

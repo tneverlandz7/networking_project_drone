@@ -1,58 +1,62 @@
-# COMP0221 CW1 · LILYGO ESP32 LoRa swarm
+# COMP0221 CW1 · Ted / B node
 
-ESP-IDF 6.1 工程，目标芯片为 ESP32，LoRa 驱动使用 RadioLib 7.3.0。默认运行单板自测，组号 **7**。正式组号在 `idf.py menuconfig → COMP0221 swarm → Team ID` 修改，源码默认值在 [main/Kconfig.projbuild](main/Kconfig.projbuild)。
+ESP32 + LILYGO LoRa32, distributed simulated 3D swarm. The latest 531-line CW1_Study code supplied by Ted is the baseline. Its flight algorithm and shared wire contract have been retained and organized into small modules. Superseded C++ prototypes, old report/blog drafts and stale archives have been removed from the current tree; earlier commits preserve them.
 
-| 任务 | 周期 | FreeRTOS 优先级 | 职责 |
-| --- | --- | --- | --- |
-| Physics | 20 ms | 5 | 用固定步长更新 XYZ、速度和 yaw，通过队列发布最新状态 |
-| Swarm control | 100 ms | 4 | 根据有效邻居选择最小 `node_id`，计算 leader 轨迹或 follower 指令 |
-| Radio I/O | 10 ms 轮询 | 3 | 初始化 SX1276、校验 47 字节 LoRa 状态包、维护邻居表和控制发包间隔 |
-| MQTT telemetry | 500 ms | 2 | 将状态转换为课程 JSON，发送到 `COMP0221/swarm/0/state` |
+## Demo and study
 
-Physics 的邮箱操作使用零等待时间，串口、无线和 MQTT 操作在其他任务执行。3D 模型使用米和秒，保持水平运动沿 yaw，前向加速上限 2 m/s²、垂直加速上限 1 m/s²，边界处理范围为 0–100 m。正式模式下，LoRa 序号每次按 32 个在 NVS 里先预留，设备重启后从下一个未使用块继续。无线周期取配置值和单包 airtime 的 100 倍中较大者，发包后加小幅随机延迟。有效邻居超时取该最短周期的 3.5 倍。
+- [现场操作顺序和截图清单](docs/DEMO.md)
+- [中英文 Demo 问答和源码定位](docs/DEMO_QA.md)
+- [详细中文源码讲解 PDF](output/pdf/CW1_CODE_GUIDE.pdf)
+- [B 板历史实测和验证状态](evidence/VERIFICATION.md)
 
-## COM6 单板自测
+## Interface contract
 
-在 VS Code 打开工程，运行 `ESP-IDF: Open ESP-IDF Terminal`，然后执行：
+| Contract | Value |
+|---|---|
+| Node identity | Full eFuse MAC; Ted/B = 901506d5d380 |
+| Team | Edit main/main.c; 187 practice; 0–19 allocated exclusively for demo |
+| Channel | 868.3 MHz practice; 868.5 MHz assigned demo |
+| PHY | SF7, BW250 kHz, CR4/5, preamble 8, sync 0x12, +5 dBm |
+| State | 47 bytes; 43 authenticated bytes + last four bytes of AES-128-CMAC |
+| Numeric | Big endian; mm, mm/s, centidegrees; existing body-frame velocity convention |
+| MQTT | COMP0221/swarm/0/state, same JSON fields, QoS 0, retain false, 2 Hz |
+| Neighbour lifetime | 17 seconds since last valid packet; UTC acceptance window ±2 seconds |
+| Logs | Existing BOOT/TASK/POS/PUB/TX/RX/GONE/TABLE/SWARM/LEADER; additive SECURITY every 10 s |
 
-```powershell
-idf.py build
-idf.py -p COM6 flash monitor
-```
+## Build
 
-串口 115200，退出 monitor 用 `Ctrl+]`。自测在板上将两个模拟邻居的已认证状态包交给正式接收逻辑，同时 SX1276 进入仅接收模式。板内 MQTT 3.1.1 测试接收端监听 `127.0.0.1`，供同一块板上的 ESP-MQTT 客户端通过 TCP 连接和发布。日志包括：
+Original class toolchain ESP-IDF 5.5.5; local compatible ESP-IDF 6.1 build path is provided. Components RadioLib 7.3.0, board_radio and lab_net are copied unchanged from the supplied project.
 
-- `PHYSICS_CHECK ... result=PASS` 和每 50 个周期的 `PHYSICS_50HZ`。
-- `RADIO_READY` 和两位模拟邻居的 `RX_VERIFIED source=local`。
-- `LEADER` 显示 A → B → 本机 → A 的切换。
-- `BROKER_RX` 提供接收端实际收到的 MQTT topic 和 payload。
+Copy main/secrets.example.h to main/secrets.h if absent. Set Wi-Fi and approved team key only in that private copy, ignored by Git. Empty Wi-Fi enables offline flight simulation. Set the assigned group in main/main.c:5; practice uses 187 or the group's agreed testing ID >=20.
 
-关闭 monitor 后可直接保存并验证串口输出。ESP-IDF Python 环境需要 `pyserial` 和 `cryptography`。
+Open PowerShell from the project directory. Connect the LILYGO with antenna fitted, check the COM port, then run:
 
-```powershell
-python tools/check_self_test.py evidence/COM6-swarm-self-test.log --capture COM6
-```
+    Set-ExecutionPolicy -Scope Process Bypass -Force
+    . "C:\Espressif\tools\Microsoft.v6.1.PowerShell_profile.ps1"
+    idf.py --version
+    idf.py -B build-final -p COM8 build flash monitor
 
-## 三人排练
+COM8 is Ted's earlier observed port. Use a fresh -B directory after relocating a checkout.
 
-排练预置使用小组交接的 team 42、868.3 MHz、SF7、250 kHz、CR 4/5、5 dBm 及课程 NTP 和 broker。先确认组号没有撞组。三人核对相同的无线参数和密钥来源，各板的 `node_id` 在 live 下由本板 MAC 决定。包 A、B、C 的串口工具按板号使用，三人各自运行正常 CW1 固件。 [排练分工与采集清单](REHEARSAL.md)
+## Source structure
 
-- 在 ESP-IDF 终端运行下面第一行，在 **COMP0221 swarm** 填本机课程 Wi-Fi 和小组的练习密钥。凭据保存到 Git 忽略的 `sdkconfig.rehearsal.local`。
-- 用第二行编译。核对自己的实际串口后，才用第三行刷入并打开 monitor。
+| Module | Responsibility |
+|---|---|
+| main.c | Identity, startup, queue allocation, configuration, priorities |
+| cw1_config.h / state.h / runtime.h | Rates, shared state types, IPC and tasks |
+| flight.c | Physics, control, leader trajectory and follower separation |
+| protocol.h / protocol.c | Packed schema, transforms, big endian, CMAC |
+| neighbors.c | Validation, freshness, table expiry and local election |
+| radio_task.c | LoRa owner, NVS sequence blocks, TX/RX and diagnostic logs |
+| telemetry.c | Instructor MQTT JSON, position and task counters |
+| components/ | Original hardware, networking and RadioLib adapters |
 
-```powershell
-idf.py -B build/r -D SDKCONFIG=sdkconfig.rehearsal.local -D 'SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.rehearsal' menuconfig
-idf.py -B build/r build
-idf.py -B build/r -p COM6 flash monitor
-```
+Organization references consulted: [FreeRTOS kernel source layout](https://github.com/FreeRTOS/FreeRTOS-Kernel/blob/main/CMakeLists.txt), [Zephyr service boundaries](https://github.com/zephyrproject-rtos/zephyr/blob/main/doc/introduction/index.rst), [ESP-IDF examples](https://github.com/espressif/esp-idf/blob/master/examples/README.md). Their modular patterns informed the organization; no code was copied from these references.
 
-正常起机后查看 `BOOT mode=live`、`RADIO_READY`、`RADIO_SCHEDULE`、`NTP_SYNC` 和 `MQTT_CONNECTED`，再核对 `LORA_TX`、`RX_VERIFIED source=lora` 和课程 visualiser。正式演示前在同一配置页改为助教分配的 0–19 组号、868.5 MHz 和讲义的默认值。完整现场顺序见 [DEMO.md](DEMO.md)。
+## Regression
 
-## 验证和写作资料
+With GCC and Python installed, run python tests/test_compat.py. It verifies the exact original wire bytes and tag truncation against a known public fixture, plus local table semantics through production C functions using host shims. The actual ESP-IDF build checks the real embedded dependencies.
 
-- [Team 7 整理包 ZIP](https://github.com/tneverlandz7/networking_project_drone/blob/main/output/archives/COMP0221-CW1-Team7.zip) · [内容和验证范围](PACKAGE_CONTENTS.md)
-- [Team 7 单板联调结果和原始串口日志](evidence/SWARM_SELF_TEST.md)
-- [最初的板卡启动和定时验证](evidence/BRINGUP.md)
-- [Lab 10 演示流程与现场排查](DEMO.md) · [英文助教问答](DEMO_QA.md)
-- [英文技术报告 PDF](output/pdf/COMP0221-CW1-Team7-Technical-Report.pdf) · [可编辑报告](REPORT.md)
-- [英文 Blog 文章](BLOG_POST.md)
+## Coursework authorship
+
+Category 2 permits assistive use. AI was used for mechanical restructuring, explanations, a small defensive observability/stale-state change and validation assistance. Ted must review, understand, personally test and acknowledge that assistance. Record actual experimental evidence and personal experience, and use the student-authored pretested adversarial activity required by Lab 10.
